@@ -1,0 +1,113 @@
+/*
+ * FIRE — Design tokens
+ * ------------------------------------------------------------------
+ * Fonte única de verdade para cor, tipografia, espaço, bordas,
+ * elevação e movimento. Componentes NUNCA usam valores literais:
+ * usam as utilities geradas por este @theme (bg-surface-1, text-ink-2…).
+ *
+ * Cores, tipografia e logo são os oficiais do FIRE,
+ * extraídos do repositório de interfaces do servidor.
+ */
+
+@theme {
+  /* ---------- Cor: identidade oficial FIRE ----------
+   * Valores extraídos das interfaces do servidor
+   * (LisboaGroup-Cidade-PvP: lobby, cs, royale). Não inventar novos.
+   */
+
+  /* Base — fundo #000305 e superfícies das interfaces */
+  --color-canvas: #000305;
+  --color-surface-1: #04060a;
+  --color-surface-2: #0a0b0d;
+  --color-surface-3: #141414;
+  /* Bordas/preenchimentos em branco translúcido, como no lobby */
+  --color-line: #ffffff14;
+  --color-line-strong: #ffffff29;
+  --color-fill: #ffffff0d;
+  --color-fill-strong: #ffffff1a;
+
+  /* Texto */
+  --color-ink-1: #fafafa;
+  --color-ink-2: #cdcdcd;
+  --color-ink-3: #adadad;
+  --color-ink-4: #ffffff80;   /* 5,3:1 sobre o fundo (AA); usado no lobby */
+
+  /* Marca — laranja FIRE (#FF5100 nas três interfaces) */
+  --color-brand-50: #ffd28a;   /* --lo-cream */
+  --color-brand-300: #ffb13b;  /* --lo-amber */
+  --color-brand-400: #ff7a1a;  /* fim do gradiente laranja */
+  --color-brand-500: #ff5100;  /* cor principal */
+  --color-brand-600: #ff6a00;
+  --color-brand-950: #2a0d00;  /* --lo-ink */
+  --color-brand-glow: rgb(255 81 0 / 0.16);
+
+  /* Semântica — cores já usadas no jogo */
+  --color-severity-grave: #fd3134;
+  --color-severity-attention: #f4c153;
+  --color-severity-info: #75c9ff;
+  --color-change-added: #6bc751;
+  --color-change-modified: #f9b35b;
+  --color-change-removed: #fd3134;
+
+  /* ---------- Tipografia (identidade oficial FIRE) ----------
+   * Mesmas famílias das interfaces do servidor (LisboaGroup-Cidade-PvP:
+   * lobby, cs, royale, royale-store, clutch, training, friends).
+   *  · Anybody     → família predominante: títulos, rótulos, botões, números.
+   *  · Roboto Flex → texto descritivo (papel que ela tem no lobby).
+   * Arquivos locais em src/styles/fonts.css (@fontsource-variable).
+   */
+  --font-display: "Anybody Variable", "Anybody", sans-serif;
+  --font-sans: "Roboto Flex Variable", "Roboto Flex", sans-serif;
+
+  /* Pesos usados no ecossistema (Anybody é variável 100–900) */
+  --font-weight-normal: 400;
+  --font-weight-stat: 530;     /* números secundários grandes (lobby) */
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;     /* peso dominante das interfaces */
+  --font-weight-heavy: 760;    /* destaques display */
+  --font-weight-extrabold: 800;
+
+  /* Larguras (eixo wdth da Anybody), como nas interfaces */
+  --font-stretch-condensed: 67%;
+  --font-stretch-narrow: 70%;
+  --font-stretch-normal: 100%;
+
+  /* Escala */
+  --text-2xs: 0.6875rem;  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;     --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;    --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;      --text-base--line-height: 1.75rem; /* leitura confortável */
+  --text-lg: 1.125rem;    --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;    --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;    --text-2xl--line-height: 2rem;
+  --text-3xl: 2.5rem;     --text-3xl--line-height: 2.5rem;
+  --text-5xl: 3.25rem;    --text-5xl--line-height: 1;
+  --text-display: clamp(3.25rem, 9vw + 1rem, 9.5rem);
+  --text-display--line-height: 0.86;
+
+  --tracking-label: 0.04em;   /* mesmo tracking dos rótulos do lobby/cs */
+  --tracking-display: -0.01em;
+
+  /* ---------- Espaço / layout ---------- */
+  --spacing: 0.25rem;         /* base 4px — utilities p-4 = 16px */
+  --container-reading: 45rem; /* ~72 caracteres por linha */
+  --header-height: 3.5rem;
+  --container-page: 90rem;
+
+  /* ---------- Bordas: cantos firmes, nada "bolha" ---------- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;           /* máximo permitido em superfícies */
+
+  /* ---------- Elevação ---------- */
+  --shadow-raise: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-overlay: 0 24px 64px -16px rgb(0 0 0 / 0.75);
+
+  /* ---------- Movimento (espelhado em src/lib/motion.ts) ---------- */
+  --ease-out-fire: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-fire: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 520ms;
+}
