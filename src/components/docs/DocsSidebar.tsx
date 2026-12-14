@@ -1,96 +1,102 @@
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChevronRight, History, Search } from 'lucide-react'
-import { useRulebook } from '@/hooks/useRulebook'
-import { useUI } from '@/hooks/useUI'
-import { DiscordIcon } from '@/components/brand/DiscordIcon'
-import { Kbd } from '@/components/ui/Badges'
-import { site } from '@/data/site'
-import { categoryHref, countRules, sortCategories, subAnchor } from '@/utils/rules'
-import { cn } from '@/utils/cn'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import icone from '@/assets/icone-fire.svg'
+import type { Pagina } from '@/types/regras'
+import { bySlug, emBlocos, filhos, leitura } from '@/content'
+import { GRUPO_ICONES } from '@/lib/icons'
+import { Icon, PageIcon } from '@/components/ui/Icon'
 
-/**
- * Navegação lateral do regulamento: pesquisa no topo, categorias numeradas,
- * categoria ativa expandida com as subcategorias. Usada no desktop e na gaveta mobile.
- */
-export function DocsSidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { book } = useRulebook()
-  const { openSearch } = useUI()
-  const { pathname, hash } = useLocation()
-  if (!book) return null
+interface Props {
+  ativo: string
+  aberto: boolean
+  onBuscar: () => void
+  onNavegar: () => void
+}
+
+const blocos = emBlocos(leitura.filter((p) => !p.pai))
+
+/** Índice lateral em árvore: seções recolhíveis, páginas mãe com subpáginas. */
+export function DocsSidebar({ ativo, aberto, onBuscar, onNavegar }: Props) {
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set())
+  const [fechados, setFechados] = useState<Set<string>>(() => new Set())
+  const local = useRef<HTMLElement | null>(null)
+
+  // abre a seção e as páginas mãe da página atual
+  useLayoutEffect(() => {
+    const p = bySlug.get(ativo)
+    if (!p) return
+    // a própria página (se tiver subpáginas) e todas as páginas mãe acima dela
+    const pais: string[] = filhos(p.slug).length ? [p.slug] : []
+    let cur: Pagina | undefined = p
+    while (cur?.pai) { pais.push(cur.pai); cur = bySlug.get(cur.pai) }
+    if (pais.length) setAbertos((s) => (pais.every((x) => s.has(x)) ? s : new Set([...s, ...pais])))
+    if (cur?.grupo) setFechados((s) => { if (!s.has(cur!.grupo)) return s; const n = new Set(s); n.delete(cur!.grupo); return n })
+  }, [ativo])
+
+  // mantém o item ativo visível dentro do menu
+  useEffect(() => {
+    const side = local.current
+    const a = side?.querySelector<HTMLElement>('.tree-link.active')
+    if (!side || !a) return
+    const top = a.getBoundingClientRect().top - side.getBoundingClientRect().top + side.scrollTop
+    const h = side.clientHeight
+    if (top < side.scrollTop + 60 || top > side.scrollTop + h - 60) side.scrollTop = top - h / 3
+  }, [ativo, abertos])
+
+  const toggle = (set: typeof setAbertos, k: string) =>
+    set((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n })
+
+  const item = (p: Pagina) => {
+    const kids = filhos(p.slug)
+    const on = p.slug === ativo
+    const link = (
+      <a className={`tree-link${on ? ' active' : ''}`} href={`#/${p.slug}`} aria-current={on ? 'page' : undefined} onClick={onNavegar}>
+        <PageIcon p={p} />
+        <span className="tree-txt">{p.titulo}</span>
+      </a>
+    )
+    if (!kids.length) return <li key={p.slug}>{link}</li>
+    const open = abertos.has(p.slug)
+    return (
+      <li key={p.slug} className={`tree-parent${open ? ' open' : ''}`}>
+        <div className="tree-row">
+          {link}
+          <button type="button" className="tree-toggle" aria-expanded={open} aria-label={`Mostrar subpáginas de ${p.titulo}`} onClick={() => toggle(setAbertos, p.slug)}>
+            <Icon name="chev" />
+          </button>
+        </div>
+        <ul className="tree-kids">{kids.map(item)}</ul>
+      </li>
+    )
+  }
 
   return (
-    <div className="flex h-full flex-col">
-      <button
-        onClick={openSearch}
-        className="cut-card cut-card-interactive mb-6 flex h-10 w-full items-center gap-2.5 px-3 text-ink-3 transition-colors [--cut-bg:var(--color-surface-2)] hover:text-ink-2"
-      >
-        <Search className="size-4" />
-        <span className="type-body text-sm">Buscar regra…</span>
-        <span className="ml-auto"><Kbd>Ctrl K</Kbd></span>
+    <aside className={`docs-side${aberto ? ' open' : ''}`} id="docsSide" ref={local} aria-label="Índice das regras">
+      <a href="#/inicio" className="docs-brand" onClick={onNavegar}>
+        <img src={icone} alt="" width={40} height={22} />
+        <span>Regras <b>FIRE PVP</b></span>
+      </a>
+      <button className="docs-search" type="button" onClick={onBuscar}>
+        <Icon name="search" />
+        <span>Buscar…</span>
+        <kbd>Ctrl K</kbd>
       </button>
-
-      <p className="type-label mb-2 px-3">Regulamento</p>
-      <nav aria-label="Categorias" className="flex-1">
-        <ol className="space-y-0.5">
-          {sortCategories(book.categories).map((c) => {
-            const href = categoryHref(c.slug)
-            const open = pathname === href
-            return (
-              <li key={c.id}>
-                <NavLink
-                  to={href}
-                  onClick={onNavigate}
-                  className={cn(
-                    'cut-br group relative flex items-center gap-3 px-3 py-2.5 transition-colors',
-                    open ? 'bg-fill-strong text-ink-1' : 'text-ink-2 hover:bg-fill hover:text-ink-1',
-                  )}
-                >
-                  {open && <span className="absolute inset-y-1.5 left-0 w-0.5 bg-brand-500" aria-hidden />}
-                  <span className={cn('type-code w-5 text-sm', open ? 'text-brand-500' : 'text-ink-4')}>
-                    {String(c.order).padStart(2, '0')}
-                  </span>
-                  <span className="type-heading flex-1 text-[1.0625rem] !text-[inherit]">{c.title}</span>
-                  <span className="type-code text-2xs text-ink-4">{countRules(c)}</span>
-                  <ChevronRight className={cn('size-3.5 text-ink-4 transition-transform', open && 'rotate-90 text-ink-3')} />
-                </NavLink>
-
-                {open && (
-                  <ul className="mb-2 ml-[1.375rem] mt-1 border-l border-line">
-                    {c.subcategories.map((s) => {
-                      const id = subAnchor(c, s)
-                      const current = hash === `#${id}` || (hash.startsWith(`#${id}.`))
-                      return (
-                        <li key={s.id}>
-                          <Link
-                            to={`${href}#${id}`}
-                            onClick={onNavigate}
-                            className={cn(
-                              'type-body -ml-px flex items-center gap-2.5 border-l py-1.5 pl-4 pr-2 text-sm transition-colors',
-                              current ? 'border-brand-500 text-ink-1' : 'border-transparent text-ink-3 hover:border-line-strong hover:text-ink-1',
-                            )}
-                          >
-                            <span className="type-code text-xs text-ink-4">{s.code}</span>
-                            {s.title}
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </li>
-            )
-          })}
-        </ol>
+      <nav className="tree" aria-label="Páginas das regras">
+        {blocos.map((b, i) => {
+          const lista = <ul className="tree-list">{b.itens.map(item)}</ul>
+          if (!b.grupo) return <Fragment key={i}>{lista}</Fragment>
+          const open = !fechados.has(b.grupo)
+          return (
+            <div key={i} className={`tree-group${open ? '' : ' closed'}`}>
+              <button type="button" className="tree-group-head" aria-expanded={open} onClick={() => toggle(setFechados, b.grupo)}>
+                {GRUPO_ICONES[b.grupo] && <Icon name={GRUPO_ICONES[b.grupo]} className="ic tree-gic" />}
+                <span>{b.grupo}</span>
+                <Icon name="chev" className="ic tree-chev" />
+              </button>
+              {lista}
+            </div>
+          )
+        })}
       </nav>
-
-      <div className="mt-8 space-y-0.5 border-t border-line pt-4">
-        <Link to="/atualizacoes" onClick={onNavigate} className="cut-br type-button flex items-center gap-3 px-3 py-2 text-[0.8125rem] text-ink-3 hover:bg-fill hover:text-ink-1">
-          <History className="size-4" /> Atualizações
-        </Link>
-        <a href={site.discordUrl} target="_blank" rel="noreferrer" className="cut-br type-button flex items-center gap-3 px-3 py-2 text-[0.8125rem] text-ink-3 hover:bg-fill hover:text-ink-1">
-          <DiscordIcon className="size-4" /> Discord
-        </a>
-      </div>
-    </div>
+    </aside>
   )
 }

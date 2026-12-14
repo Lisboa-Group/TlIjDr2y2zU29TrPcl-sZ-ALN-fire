@@ -1,0 +1,3 @@
+Ter amor à vida no roleplay significa demonstrar que mesmo diante de uma situação extrema você não quer morrer. Por exemplo: Pular de uma ponte/prédio/local alto para não ser pego pela polícia/bandido. Reagir com uma arma apontada para sua cabeça, dirigir de forma agressiva, batendo em postes, árvores, carros, entre outros que coloquem em risco a sua vida.\
+\
+Agir com o seu personagem no RP, de acordo como se fosse sua vida real, ou seja, preservar sua vida como se fosse única. Exemplo: Não reagir a um assalto onde duas pessoas estão com uma arma apontada na sua cabeça obs: Caso o player reaja em uma situação em que armas estejam sendo apontadas ao mesmo e este morra, quem matou poderá estar solicitando o PD no Discord.
