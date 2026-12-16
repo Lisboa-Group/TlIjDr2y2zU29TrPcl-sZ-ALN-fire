@@ -1,1 +1,0 @@
-Configura-se REVENGE KILL morrer em alguma ação e voltar para a mesma após retornar ao hospital, lembrar de quem lhe matou ou solicitar a execução do mesmo tpara amigos. Exemplo: Renascer no HP, ver o assassino no local e executá-lo.
